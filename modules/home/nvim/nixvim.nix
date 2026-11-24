@@ -147,6 +147,7 @@ in
       indent.enable = true;
       grammarPackages = with config.plugins.treesitter.package.builtGrammars; [
         bash
+        c_sharp
         css
         diff
         dockerfile
@@ -289,6 +290,7 @@ in
         ruby_lsp = fromPath;
         svelte = fromPath;
         lua_ls = fromPath;
+        roslyn_ls = fromPath;
         elixirls = fromPath // {
           config.cmd = [ "elixir-ls" ]; # lspconfig has no default command for it
         };
