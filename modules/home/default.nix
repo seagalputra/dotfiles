@@ -2,6 +2,7 @@
 {
   imports = [
     ./packages.nix
+    ./git.nix
     ./nvim
     ./fish.nix
     ./tmux.nix

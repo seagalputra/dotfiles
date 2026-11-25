@@ -13,10 +13,10 @@ Flake outputs follow from this layout ([autowiring](https://nixos-unified.org/gu
 
 ## Installation
 
-Requires [Nix](https://nixos.org/download/) (the official installer) and Git.
+Requires only [Nix](https://nixos.org/download/) (the official installer); Git comes from Nix too.
 
 ```sh
-git clone git@github.com:seagalputra/dotfiles.git
+nix --extra-experimental-features 'nix-command flakes' run nixpkgs#git -- clone https://github.com/seagalputra/dotfiles.git
 cd dotfiles
 nix --extra-experimental-features 'nix-command flakes' run
 ```
