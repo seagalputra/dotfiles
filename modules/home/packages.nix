@@ -6,6 +6,7 @@
     with pkgs;
     [
       clang-tools # clang-format
+      d2
       gh
       kubectl
       lazygit
