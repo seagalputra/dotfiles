@@ -7,6 +7,7 @@
     [
       clang-tools # clang-format
       d2
+      docker-client # compose and buildx included
       gh
       kubectl
       lazygit
@@ -14,6 +15,7 @@
       shellcheck
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [
+      colima # Docker's VM, `colima start`
       libimobiledevice # iOS devices
       mole-cleaner # `mo`
       xcodegen
