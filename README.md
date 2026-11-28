@@ -25,6 +25,17 @@ nix --extra-experimental-features 'nix-command flakes' run
 
 On macOS, make fish the login shell once: `chsh -s /run/current-system/sw/bin/fish`.
 
+To install NixOS, boot its installer, partition the disk and mount it under `/mnt`, then in the clone:
+
+```sh
+nixos-generate-config --root /mnt --show-hardware-config > configurations/nixos/<host>/hardware-configuration.nix
+git add configurations/nixos/<host> # flakes only see files Git tracks
+sudo nixos-install --flake .#<host>
+sudo nixos-enter --root /mnt -c 'passwd <user>'
+```
+
+After rebooting, clone again and commit `hardware-configuration.nix` (`nixos-generate-config --show-hardware-config` prints it again).
+
 On other Linux there is only Home Manager: `nix run .#activate <user>@`.
 
 ## Updating

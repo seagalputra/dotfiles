@@ -38,33 +38,40 @@ let
         fi
       '';
 
-  # Sets pct (empty without a battery) and state: charging, ac or discharging.
+  # Sets pcts and states (charging, ac or discharging), one entry per battery.
   readBattery =
     if isDarwin then
       ''
-        pct=
+        pcts=() states=()
         line=$(/usr/bin/pmset -g batt | awk '/InternalBattery/' || true)
         if [[ $line =~ ([0-9]+)% ]]; then
-          pct=''${BASH_REMATCH[1]}
+          pcts+=("''${BASH_REMATCH[1]}")
           case $line in
-            *"; discharging"*) state=discharging ;;
-            *"; charging"* | *"finishing charge"*) state=charging ;;
-            *) state=ac ;; # charged, or held below full by optimised charging
+            *"; discharging"*) states+=(discharging) ;;
+            *"; charging"* | *"finishing charge"*) states+=(charging) ;;
+            *) states+=(ac) ;; # charged, or held below full by optimised charging
           esac
         fi
       ''
     else
       ''
-        pct=
+        pcts=() states=()
+        # Of two batteries, the idle one is neither charging nor discharging; the mains
+        # supply tells whether it is on AC.
+        ac=
+        for supply in /sys/class/power_supply/*; do
+          if [[ -r $supply/type && $(<"$supply/type") == Mains ]]; then ac=$(<"$supply/online"); fi
+        done
         for bat in /sys/class/power_supply/BAT*; do
           [[ -r $bat/capacity ]] || continue
-          pct=$(<"$bat/capacity")
-          case $(<"$bat/status") in
-            Discharging) state=discharging ;;
-            Charging) state=charging ;;
-            *) state=ac ;;
-          esac
-          break
+          pcts+=("$(<"$bat/capacity")")
+          if [[ $(<"$bat/status") == Charging ]]; then
+            states+=(charging)
+          elif [[ $ac == 1 ]]; then
+            states+=(ac)
+          else
+            states+=(discharging)
+          fi
         done
       '';
 
@@ -104,12 +111,13 @@ let
       fi
 
       ${readBattery}
-      if [[ -n $pct ]]; then
-        # battery_10 .. battery_90, battery (full); the same in battery_charging_*
-        levels=($'\U000F007A' $'\U000F007B' $'\U000F007C' $'\U000F007D' $'\U000F007E'
-          $'\U000F007F' $'\U000F0080' $'\U000F0081' $'\U000F0082' $'\U000F0079')
-        charging=($'\U000F089C' $'\U000F0086' $'\U000F0087' $'\U000F0088' $'\U000F089D'
-          $'\U000F0089' $'\U000F089E' $'\U000F008A' $'\U000F008B' $'\U000F0085')
+      # battery_10 .. battery_90, battery (full); the same in battery_charging_*
+      levels=($'\U000F007A' $'\U000F007B' $'\U000F007C' $'\U000F007D' $'\U000F007E'
+        $'\U000F007F' $'\U000F0080' $'\U000F0081' $'\U000F0082' $'\U000F0079')
+      charging=($'\U000F089C' $'\U000F0086' $'\U000F0087' $'\U000F0088' $'\U000F089D'
+        $'\U000F0089' $'\U000F089E' $'\U000F008A' $'\U000F008B' $'\U000F0085')
+      for j in "''${!pcts[@]}"; do
+        pct=''${pcts[j]} state=''${states[j]}
         i=$(((pct + 5) / 10 - 1))
         i=$((i < 0 ? 0 : i))
         case $state in
@@ -122,7 +130,7 @@ let
         else
           segment cyan black "$icon $pct%"
         fi
-      fi
+      done
 
       sep brightblack white
     '';
@@ -229,6 +237,10 @@ in
       # Popups default to the session's directory; `popup` (prompt or shell) uses the pane's.
       # A later -d still wins.
       set -s command-alias[100] 'popup=display-popup -d "#{pane_current_path}"'
+    ''
+    + lib.optionalString (!isDarwin) ''
+      # The X clipboard, for terminals that don't take it from tmux (OSC 52)
+      set -s copy-command "${lib.getExe pkgs.xclip} -selection clipboard"
     '';
   };
 }

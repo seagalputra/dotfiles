@@ -70,6 +70,8 @@ in
     smartindent = true;
   };
 
+  clipboard.providers.xclip.enable = !pkgs.stdenv.hostPlatform.isDarwin; # for unnamedplus
+
   colorschemes.mini-base16 = {
     enable = true;
     settings = {
