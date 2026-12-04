@@ -54,7 +54,9 @@ in
     signcolumn = "yes";
     cursorline = true;
     scrolloff = 4;
-    wrap = false;
+    wrap = true;
+    linebreak = true;
+    breakindent = true;
     splitright = true;
     splitbelow = true;
     ignorecase = true;
