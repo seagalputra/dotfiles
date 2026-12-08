@@ -40,7 +40,7 @@ rex.action{
   description = "Open a new tab and run lazygit in the focused pane's directory.",
   category = "Workflow",
   keywords = "lazygit git tab window",
-  run = function(_)
+  run = function(ctx)
     local options = { command = { "lazygit" } }
     local cwd = current_pwd()
     if cwd ~= nil then
@@ -61,6 +61,13 @@ rex.action{
 
     if result ~= nil and result.window_id ~= nil then
       rex.session.focus_window({ window_id = result.window_id })
+    end
+
+    -- Remote Control must be on: it lets the server ask Rex.app to bring the
+    -- new tab forward. Without it, the active window changes but the client
+    -- keeps showing the old tab.
+    if ctx ~= nil and ctx.client_id ~= nil then
+      rex.client.queue("client.tab.goto", { index = -1 })
     end
   end,
 }
