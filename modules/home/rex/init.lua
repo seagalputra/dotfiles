@@ -5,3 +5,4 @@
 -- not touched here; those stay in Rex's Settings.
 require("keys")
 require("actions")
+require("layouts")
