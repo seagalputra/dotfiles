@@ -64,8 +64,8 @@ rex.action{
     end
 
     -- Remote Control must be on: it lets the server ask Rex.app to show the
-    -- exact new window. Selecting by ID avoids a race where the client still
-    -- has the old tab list and index -1 lands on the previous last tab.
+    -- exact new window. session.select opens it by ID; tab.goto then makes
+    -- sure the client's selected tab and keyboard focus follow it too.
     if
       ctx ~= nil
       and ctx.client_id ~= nil
@@ -73,10 +73,24 @@ rex.action{
       and result ~= nil
       and result.window_id ~= nil
     then
+      local tab_index
+      local view = rex.session.view({})
+      if view ~= nil and view.windows ~= nil then
+        for index, window in ipairs(view.windows) do
+          if window.window_id == result.window_id then
+            tab_index = index
+            break
+          end
+        end
+      end
+
       rex.client.queue("session.select", {
         session_id = ctx.session_id,
         window_id = result.window_id,
       })
+      if tab_index ~= nil then
+        rex.client.queue("client.tab.goto", { index = tab_index })
+      end
     end
   end,
 }
