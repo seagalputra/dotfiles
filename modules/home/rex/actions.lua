@@ -5,6 +5,17 @@
 -- its program exits; no floating panes are used.
 
 local function current_pwd()
+  -- The foreground process knows its own directory. This works even when the
+  -- shell has not reported a directory with OSC 7, which fish often does not.
+  local process = rex.block.call("com.superlogical.terminal", "process")
+  if
+    type(process) == "table"
+    and type(process.foreground) == "table"
+    and type(process.foreground.cwd) == "string"
+  then
+    return process.foreground.cwd
+  end
+
   local result = rex.block.call("com.superlogical.terminal", "pwd")
   if type(result) ~= "table" or type(result.pwd) ~= "string" then
     return nil
