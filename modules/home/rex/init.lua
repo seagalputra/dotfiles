@@ -1,8 +1,7 @@
 -- Rex configuration.
 --
--- The keymap is tmux-first: Ctrl+B is the prefix. Cmd shortcuts keep Rex's
--- defaults. The GUI appearance (Glass, merino, font, panes) is intentionally
--- not touched here; those stay in Rex's Settings.
-require("keys")
+-- Key bindings stay with Rex's built-in shortcuts; only actions and layouts are
+-- defined here. The GUI appearance (Glass, merino, font, panes) is intentionally
+-- not touched; those stay in Rex's Settings.
 require("actions")
 require("layouts")
