@@ -34,6 +34,17 @@ local function current_pwd()
   return path
 end
 
+local function display_path(path)
+  local home = os.getenv("HOME")
+  if home ~= nil and path == home then
+    return "~"
+  end
+  if home ~= nil and path:sub(1, #home + 1) == home .. "/" then
+    return "~" .. path:sub(#home + 1)
+  end
+  return path
+end
+
 rex.action{
   name = "lazygit_tab",
   title = "Open lazygit",
@@ -47,8 +58,16 @@ rex.action{
       options.cwd = cwd
     end
 
+    local label = "lazygit"
+    if cwd ~= nil then
+      label = "lazygit [" .. display_path(cwd) .. "]"
+    end
+    if #label > 128 then
+      label = label:sub(1, 125) .. "..."
+    end
+
     local _, err = rex.session.new_window({
-      window_label = "lazygit",
+      window_label = label,
       layout = rex.layout.block{
         flavor = "com.superlogical.terminal.shell",
         options = options,
