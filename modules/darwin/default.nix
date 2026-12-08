@@ -20,6 +20,13 @@ in
   # Files that are in the way are moved aside, not overwritten.
   home-manager.backupFileExtension = "before-nix";
 
+  # Rex keeps client UI settings in the app's user defaults, not in init.lua.
+  # Vertical tabs are the tab style and the sidebar side, so write both.
+  system.defaults.CustomUserPreferences."com.superlogical.rex" = {
+    "Workspace.tabStyle" = "vertical";
+    "Workspace.sidebarPosition" = "left";
+  };
+
   # fish is the login shell. nix-darwin only sets the shell of users it creates, so it is
   # set once with `chsh` (README); /etc/shells must list it first. /etc/fish puts the Nix
   # profiles on PATH. zsh stays as a fallback with the same PATH (/etc/zshenv).
