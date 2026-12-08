@@ -11,5 +11,6 @@
     ./xfce4-terminal.nix
     ./direnv.nix
     ./opencode.nix
+    ./rex.nix
   ];
 }

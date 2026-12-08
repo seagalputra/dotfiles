@@ -8,26 +8,25 @@
   ...
 }:
 let
-  # Same colors as the terminal. Ghostty uses its default theme (no `theme` set):
-  # background #282c34 and the Tomorrow Night ANSI palette.
-  # Check with `ghostty +show-config --default | grep -E '^(background|foreground|palette = [0-7]=)'`.
+  # Same colors as Rex's Merino Dark theme. The base01-base06 shades are from
+  # GitHub Dark, which Merino is built from; ANSI 0-15 are Merino's own.
   palette = {
-    base00 = "#282c34"; # background (Ghostty `background`)
-    base01 = "#31353f"; # statusline, cursorline, floats
-    base02 = "#3e4451"; # selection
-    base03 = "#7f848e"; # comments, line numbers
-    base04 = "#abb2bf"; # dark foreground
-    base05 = "#c5c8c6"; # foreground (palette 7; softer than Ghostty's #ffffff `foreground`)
-    base06 = "#e0e0e0";
+    base00 = "#0d1117"; # background
+    base01 = "#161b22"; # statusline, cursorline, floats
+    base02 = "#21262d"; # selection
+    base03 = "#6e7681"; # comments, line numbers
+    base04 = "#8b949e"; # dark foreground
+    base05 = "#e6edf3"; # foreground
+    base06 = "#f0f6fc";
     base07 = "#ffffff";
-    base08 = "#cc6666"; # red (palette 1)
-    base09 = "#de935f"; # orange (Tomorrow Night; Ghostty's palette has none)
-    base0A = "#f0c674"; # yellow (palette 3)
-    base0B = "#b5bd68"; # green (palette 2)
-    base0C = "#8abeb7"; # cyan (palette 6)
-    base0D = "#81a2be"; # blue (palette 4)
-    base0E = "#b294bb"; # magenta (palette 5)
-    base0F = "#a3685a"; # brown (Tomorrow Night)
+    base08 = "#ff7b72"; # red (ANSI 1)
+    base09 = "#f0883e"; # orange (GitHub Dark; Merino has no orange)
+    base0A = "#d29922"; # yellow (ANSI 3)
+    base0B = "#3fb950"; # green (ANSI 2)
+    base0C = "#39c5cf"; # cyan (ANSI 6)
+    base0D = "#58a6ff"; # blue (ANSI 4)
+    base0E = "#bc8cff"; # magenta (ANSI 5)
+    base0F = "#6e7681"; # brown
   };
 
   picker = fn: { __raw = "function() Snacks.${fn}() end"; };
@@ -88,7 +87,7 @@ in
     # Gutter (line numbers, signs, folds) on the editor background, not on a lighter strip.
     # The cursor line keeps its highlight there (CursorLineNr, CursorLineSign).
     luaConfig.post = ''
-      vim.g.colors_name = "ghostty"
+      vim.g.colors_name = "merino-dark"
       for _, name in ipairs({
         "SignColumn", "LineNr", "LineNrAbove", "LineNrBelow", "FoldColumn",
         "GitSignsAdd", "GitSignsChange", "GitSignsDelete", "GitSignsUntracked",
@@ -233,17 +232,33 @@ in
 
     claudecode = {
       enable = true;
-      # The tmux pane's @claude_ide_port points Claude Code at this Neovim (prefix a, tmux.nix).
+      # Point Claude Code at this Neovim. tmux uses @claude_ide_port while it is
+      # still installed; Rex uses a sidecar file read by claude_pane.
       luaConfig.post = ''
         local claudecode = require("claudecode")
         local selection = require("claudecode.selection")
+        local port = claudecode.state.port
 
         local pane = vim.env.TMUX_PANE
-        if pane and claudecode.state.port then
-          vim.system({ "tmux", "set-option", "-p", "-t", pane, "@claude_ide_port", tostring(claudecode.state.port) })
+        if pane and port then
+          vim.system({ "tmux", "set-option", "-p", "-t", pane, "@claude_ide_port", tostring(port) })
           vim.api.nvim_create_autocmd("VimLeavePre", {
             callback = function()
               vim.system({ "tmux", "set-option", "-pu", "-t", pane, "@claude_ide_port" }):wait()
+            end,
+          })
+        end
+
+        local block = vim.env.REX_BLOCK
+        if block and port then
+          local dir = vim.fn.expand("~/.cache/rex/claude-port")
+          local name = block:gsub(":", "_")
+          local path = dir .. "/" .. name .. ".port"
+          pcall(vim.fn.mkdir, dir, "p")
+          pcall(vim.fn.writefile, { tostring(port) }, path)
+          vim.api.nvim_create_autocmd("VimLeavePre", {
+            callback = function()
+              pcall(vim.fn.delete, path)
             end,
           })
         end

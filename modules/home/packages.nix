@@ -21,5 +21,5 @@
       xcodegen
     ];
 
-  home.sessionPath = [ "$HOME/.local/bin" ]; # claude, from its own installer
+  home.sessionPath = [ "$HOME/.local/bin" ]; # claude, rex (app bundle)
 }
