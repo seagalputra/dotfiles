@@ -47,7 +47,7 @@ rex.action{
       options.cwd = cwd
     end
 
-    local _, err = rex.session.new_window({
+    local result, err = rex.session.new_window({
       window_label = "lazygit",
       layout = rex.layout.block{
         flavor = "com.superlogical.terminal.shell",
@@ -57,6 +57,10 @@ rex.action{
     })
     if err ~= nil then
       error(err, 0)
+    end
+
+    if result ~= nil and result.window_id ~= nil then
+      rex.session.focus_window({ window_id = result.window_id })
     end
   end,
 }
