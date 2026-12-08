@@ -56,8 +56,8 @@ rex.bind("ctrl+b>shift+;", "client.palette.toggle") -- :
 rex.bind("ctrl+b>r", "client.config.reload")
 rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
 
--- Workflow pane.
-rex.bind("ctrl+b>shift+g", "lazygit_pane") -- G
+-- Workflow tab.
+rex.bind("ctrl+b>shift+g", "lazygit_tab") -- G
 
 -- Cmd fallbacks from the Herdr setup.
 rex.bind("cmd+b", "client.sidebar.toggle")
