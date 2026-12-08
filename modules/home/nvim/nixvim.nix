@@ -232,33 +232,18 @@ in
 
     claudecode = {
       enable = true;
-      # Point Claude Code at this Neovim. tmux uses @claude_ide_port while it is
-      # still installed; Rex uses a sidecar file read by claude_pane.
+      # The tmux pane's @claude_ide_port points Claude Code at this Neovim
+      # (prefix a, tmux.nix). Rex does not have a Claude shortcut.
       luaConfig.post = ''
         local claudecode = require("claudecode")
         local selection = require("claudecode.selection")
-        local port = claudecode.state.port
 
         local pane = vim.env.TMUX_PANE
-        if pane and port then
-          vim.system({ "tmux", "set-option", "-p", "-t", pane, "@claude_ide_port", tostring(port) })
+        if pane and claudecode.state.port then
+          vim.system({ "tmux", "set-option", "-p", "-t", pane, "@claude_ide_port", tostring(claudecode.state.port) })
           vim.api.nvim_create_autocmd("VimLeavePre", {
             callback = function()
               vim.system({ "tmux", "set-option", "-pu", "-t", pane, "@claude_ide_port" }):wait()
-            end,
-          })
-        end
-
-        local block = vim.env.REX_BLOCK
-        if block and port then
-          local dir = vim.fn.expand("~/.cache/rex/claude-port")
-          local name = block:gsub(":", "_")
-          local path = dir .. "/" .. name .. ".port"
-          pcall(vim.fn.mkdir, dir, "p")
-          pcall(vim.fn.writefile, { tostring(port) }, path)
-          vim.api.nvim_create_autocmd("VimLeavePre", {
-            callback = function()
-              pcall(vim.fn.delete, path)
             end,
           })
         end

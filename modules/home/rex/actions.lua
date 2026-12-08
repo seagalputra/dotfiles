@@ -1,8 +1,8 @@
--- Workflow actions for Rex.
+-- Workflow action for Rex.
 --
--- Claude, opencode and lazygit open in a new split pane. The split is 50/50
--- and follows the same best-fit idea as Rex's Cmd+Enter: split the longer
--- side. A pane closes when its program exits; no floating panes are used.
+-- lazygit opens in a new split pane. The split is 50/50 and follows the same
+-- best-fit idea as Rex's Cmd+Enter: split the longer side. A pane closes when
+-- its program exits; no floating panes are used.
 
 local function current_pwd()
   local result = rex.block.call("com.superlogical.terminal", "pwd")
@@ -38,30 +38,6 @@ local function auto_direction()
   return "horizontal"
 end
 
--- nvim writes Claude's SSE port here; claude_pane reads it for the focused
--- Neovim pane. The local Rex server runs on this Mac, so rex.exec sees it.
-local function claude_port(block_id)
-  if block_id == nil then
-    return nil
-  end
-
-  local name = block_id:gsub(":", "_")
-  local command = 'cat "$HOME/.cache/rex/claude-port/' .. name .. '.port" 2>/dev/null'
-  local result = rex.exec({ "sh", "-c", command }, {
-    stderr = false,
-    timeout = 2,
-  })
-  if result == nil or not result.ok then
-    return nil
-  end
-
-  local port = result.stdout:gsub("%s+$", "")
-  if port:match("^%d+$") then
-    return port
-  end
-  return nil
-end
-
 local function open_pane(ctx, command)
   local options = { command = command }
   local cwd = current_pwd()
@@ -88,33 +64,6 @@ local function open_pane(ctx, command)
     error(err, 0)
   end
 end
-
-rex.action{
-  name = "claude_pane",
-  title = "Open Claude in a Pane",
-  description = "Split the focused pane and run Claude Code there.",
-  category = "Workflow",
-  keywords = "claude agent ai pane split",
-  run = function(ctx)
-    local port = claude_port(ctx.block_id)
-    local command = { "claude" }
-    if port ~= nil then
-      command = { "env", "CLAUDE_CODE_SSE_PORT=" .. port, "claude" }
-    end
-    open_pane(ctx, command)
-  end,
-}
-
-rex.action{
-  name = "opencode_pane",
-  title = "Open opencode in a Pane",
-  description = "Split the focused pane and run opencode there.",
-  category = "Workflow",
-  keywords = "opencode agent ai pane split",
-  run = function(ctx)
-    open_pane(ctx, { "opencode" })
-  end,
-}
 
 rex.action{
   name = "lazygit_pane",
