@@ -71,18 +71,122 @@ in
     smartindent = true;
   };
 
+  # Rex pipes the clipboard through the terminal (OSC 52), so yanks reach the Mac
+  # even when Neovim runs on a remote host over ssh. Other terminals, and tmux
+  # (which owns its clipboard), keep their own provider.
+  extraConfigLuaPre = ''
+    local osc52_terminal = vim.env.TERM_PROGRAM == "rex" or vim.env.SSH_CONNECTION ~= nil
+    if osc52_terminal and vim.env.TMUX == nil then
+      local osc52 = require("vim.ui.clipboard.osc52")
+      vim.g.clipboard = {
+        name = "OSC 52",
+        copy = {
+          ["+"] = osc52.copy("+"),
+          ["*"] = osc52.copy("*"),
+        },
+        paste = {
+          ["+"] = osc52.paste("+"),
+          ["*"] = osc52.paste("*"),
+        },
+      }
+    end
+  '';
+
+  # Claude runs in a Rex pane instead of a terminal buffer inside Neovim.
+  extraConfigLua = ''
+    -- tmux started from a Rex pane inherits REX_BLOCK; it must keep tmux behaviour.
+    local function in_rex()
+      return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= "" and vim.env.TMUX == nil
+    end
+
+    local function rex_json(argv)
+      local ok, result = pcall(function()
+        local out = vim.system(argv, { text = true }):wait().stdout
+        if out == nil or out == "" then
+          return nil
+        end
+        return vim.json.decode(out)
+      end)
+      if not ok then
+        return nil
+      end
+      return result
+    end
+
+    local function rex_claude_block()
+      if not in_rex() then
+        return nil
+      end
+      local who = rex_json({ "rex", "whoami", "--json" })
+      local list = rex_json({ "rex", "block", "ls", "--json" })
+      if who == nil or list == nil then
+        return nil
+      end
+      for _, block in ipairs(list.blocks or {}) do
+        if block.label == "claude" and block.window_id == who.window_id then
+          return block.block_id
+        end
+      end
+      return nil
+    end
+
+    function _G.rex_claude_focus()
+      local id = rex_claude_block()
+      if id == nil then
+        return false
+      end
+      vim.system({ "rex", "focus", id })
+      return true
+    end
+
+    function _G.rex_claude_focus_key()
+      if in_rex() then
+        _G.rex_claude_focus()
+      else
+        vim.cmd("ClaudeCodeFocus")
+      end
+    end
+
+    function _G.rex_claude_open()
+      if not in_rex() then
+        vim.cmd("ClaudeCode")
+        return
+      end
+      if _G.rex_claude_focus() then
+        return
+      end
+
+      local port = nil
+      local ok, claudecode = pcall(require, "claudecode")
+      if ok and claudecode.state ~= nil then
+        port = claudecode.state.port
+      end
+
+      local argv = {
+        "rex", "split",
+        "-b", vim.env.REX_BLOCK,
+        "--split=right",
+        "--ratio", "35",
+        "--label", "claude",
+        "-c", vim.fn.getcwd(),
+      }
+      if port ~= nil then
+        table.insert(argv, "--env")
+        table.insert(argv, "CLAUDE_CODE_SSE_PORT=" .. tostring(port))
+      end
+      table.insert(argv, "--")
+      table.insert(argv, "claude")
+      vim.system(argv)
+    end
+  '';
+
   clipboard.providers.xclip.enable = !pkgs.stdenv.hostPlatform.isDarwin; # for unnamedplus
 
   colorschemes.mini-base16 = {
     enable = true;
     settings = {
       inherit palette;
-      # Its bufferline groups leave the tab text without a background while bufferline
-      # gives the file icons one, so the tab looks patchy. Let bufferline derive them all.
-      plugins = {
-        default = true;
-        "akinsho/bufferline.nvim" = false;
-      };
+      plugins.default = true;
     };
     # Gutter (line numbers, signs, folds) on the editor background, not on a lighter strip.
     # The cursor line keeps its highlight there (CursorLineNr, CursorLineSign).
@@ -132,13 +236,11 @@ in
     };
     gitsigns.enable = true;
     lualine.enable = true;
-    bufferline.enable = true;
     snacks = {
       enable = true;
       settings = {
         picker.enabled = true;
         explorer.enabled = true;
-        lazygit.enabled = true;
         bufdelete.enabled = true;
         image.enabled = true;
       };
@@ -233,7 +335,8 @@ in
     claudecode = {
       enable = true;
       # The tmux pane's @claude_ide_port points Claude Code at this Neovim
-      # (prefix a, tmux.nix). Rex does not have a Claude shortcut.
+      # (prefix a, tmux.nix). In Rex, <leader>ac opens a Rex pane and passes
+      # CLAUDE_CODE_SSE_PORT there instead (extraConfigLua below).
       luaConfig.post = ''
         local claudecode = require("claudecode")
         local selection = require("claudecode.selection")
@@ -379,11 +482,6 @@ in
       options.desc = "File explorer";
     }
     {
-      key = "<leader>gg";
-      action = picker "lazygit";
-      options.desc = "Lazygit";
-    }
-    {
       key = "<leader>cf";
       action.__raw = "function() require('conform').format({ lsp_format = 'fallback' }) end";
       options.desc = "Format";
@@ -391,12 +489,12 @@ in
 
     # Buffers and windows
     {
-      key = "<S-h>";
+      key = "[b";
       action = "<cmd>bprevious<cr>";
       options.desc = "Previous buffer";
     }
     {
-      key = "<S-l>";
+      key = "]b";
       action = "<cmd>bnext<cr>";
       options.desc = "Next buffer";
     }
@@ -444,15 +542,16 @@ in
       options.desc = "Clear search highlight";
     }
 
-    # Claude Code (claudecode.nvim)
+    # Claude Code (claudecode.nvim). In Rex, Claude lives in a Rex pane; elsewhere
+    # (tmux, standalone) it keeps the plugin's own terminal.
     {
       key = "<leader>ac";
-      action = "<cmd>ClaudeCode<cr>";
+      action.__raw = "function() rex_claude_open() end";
       options.desc = "Toggle Claude";
     }
     {
       key = "<leader>af";
-      action = "<cmd>ClaudeCodeFocus<cr>";
+      action.__raw = "function() rex_claude_focus_key() end";
       options.desc = "Focus Claude";
     }
     {
