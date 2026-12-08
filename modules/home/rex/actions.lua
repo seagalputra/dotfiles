@@ -63,11 +63,20 @@ rex.action{
       rex.session.focus_window({ window_id = result.window_id })
     end
 
-    -- Remote Control must be on: it lets the server ask Rex.app to bring the
-    -- new tab forward. Without it, the active window changes but the client
-    -- keeps showing the old tab.
-    if ctx ~= nil and ctx.client_id ~= nil then
-      rex.client.queue("client.tab.goto", { index = -1 })
+    -- Remote Control must be on: it lets the server ask Rex.app to show the
+    -- exact new window. Selecting by ID avoids a race where the client still
+    -- has the old tab list and index -1 lands on the previous last tab.
+    if
+      ctx ~= nil
+      and ctx.client_id ~= nil
+      and ctx.session_id ~= nil
+      and result ~= nil
+      and result.window_id ~= nil
+    then
+      rex.client.queue("session.select", {
+        session_id = ctx.session_id,
+        window_id = result.window_id,
+      })
     end
   end,
 }
