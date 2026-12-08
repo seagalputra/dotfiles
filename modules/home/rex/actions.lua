@@ -36,7 +36,7 @@ end
 
 rex.action{
   name = "lazygit_tab",
-  title = "Open lazygit in a Tab",
+  title = "Open lazygit",
   description = "Open a new tab and run lazygit in the focused pane's directory.",
   category = "Workflow",
   keywords = "lazygit git tab window",
