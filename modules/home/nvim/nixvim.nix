@@ -8,25 +8,28 @@
   ...
 }:
 let
-  # Same colors as Rex's Merino Dark theme. The base01-base06 shades are from
-  # GitHub Dark, which Merino is built from; ANSI 0-15 are Merino's own.
+  # Rex's Merino Dark theme, read from the app's design tokens:
+  #   /Applications/Rex.app/Contents/Resources/SuperUI_SuperDesignTokens.bundle/
+  #     Contents/Resources/themes.json  (id "merino-dark")
+  # The UI shades are the theme's `--super-*` tokens; ANSI 0-15 are its terminal
+  # palette, and base09/base0F are colors from its generated 256-color ramp.
   palette = {
-    base00 = "#0d1117"; # background
-    base01 = "#161b22"; # statusline, cursorline, floats
-    base02 = "#21262d"; # selection
-    base03 = "#6e7681"; # comments, line numbers
-    base04 = "#8b949e"; # dark foreground
-    base05 = "#e6edf3"; # foreground
-    base06 = "#f0f6fc";
-    base07 = "#ffffff";
+    base00 = "#0d1117"; # background (terminalBackground)
+    base01 = "#131519"; # statusline, cursorline (sidebar)
+    base02 = "#1e2023"; # floats, popups (raised)
+    base03 = "#6e7681"; # comments, line numbers (ANSI 8)
+    base04 = "#82878c"; # dark foreground (textSecondary)
+    base05 = "#e6edf3"; # foreground (text)
+    base06 = "#eff8ff"; # brightest text (terminalCursorText)
+    base07 = "#ffffff"; # ANSI 15
     base08 = "#ff7b72"; # red (ANSI 1)
-    base09 = "#f0883e"; # orange (GitHub Dark; Merino has no orange)
+    base09 = "#f18728"; # orange (256-color 214)
     base0A = "#d29922"; # yellow (ANSI 3)
     base0B = "#3fb950"; # green (ANSI 2)
     base0C = "#39c5cf"; # cyan (ANSI 6)
     base0D = "#58a6ff"; # blue (ANSI 4)
     base0E = "#bc8cff"; # magenta (ANSI 5)
-    base0F = "#6e7681"; # brown
+    base0F = "#a57132"; # brown (256-color 136)
   };
 
   picker = fn: { __raw = "function() Snacks.${fn}() end"; };
@@ -200,6 +203,50 @@ in
         hl.bg = nil
         vim.api.nvim_set_hl(0, name, hl)
       end
+
+      -- Rex's UI surfaces and selection colors (see the palette above).
+      local function hl(name, opts)
+        vim.api.nvim_set_hl(0, name, opts)
+      end
+
+      -- Terminal text selection inverts; UI lists use the accent color.
+      hl("Visual", { fg = "#0d1117", bg = "#e6edf3" })
+      hl("VisualNOS", { link = "Visual" })
+      hl("PmenuSel", { fg = "#0d1117", bg = "#2f81f7" })
+      -- Snacks otherwise links its focused row to Visual, which is terminal-style.
+      hl("SnacksPickerListCursorLine", { fg = "#0d1117", bg = "#2f81f7" })
+
+      hl("Search", { fg = "#0d1117", bg = "#d29922" })
+      hl("IncSearch", { fg = "#0d1117", bg = "#f18728" })
+      hl("CurSearch", { link = "IncSearch" })
+      hl("Substitute", { link = "Search" })
+
+      hl("StatusLine", { fg = "#e6edf3", bg = "#131519" })
+      hl("StatusLineNC", { fg = "#82878c", bg = "#131519" })
+      hl("WinSeparator", { fg = "#2e3135", bg = "#0d1117" })
+      hl("VertSplit", { link = "WinSeparator" })
+
+      hl("Pmenu", { fg = "#e6edf3", bg = "#1e2023" })
+      hl("PmenuSbar", { bg = "#2e3135" })
+      hl("PmenuThumb", { bg = "#424549" })
+      hl("NormalFloat", { fg = "#e6edf3", bg = "#1e2023" })
+      hl("FloatBorder", { fg = "#2e3135", bg = "#1e2023" })
+      hl("FloatTitle", { fg = "#e6edf3", bg = "#1e2023", bold = true })
+
+      hl("Cursor", { fg = "#0d1117", bg = "#2f81f7" })
+      hl("CursorIM", { link = "Cursor" })
+      hl("TermCursor", { link = "Cursor" })
+
+      hl("MatchParen", { fg = "#3485fa", bold = true })
+      hl("LspReferenceText", { bg = "#142134" })
+      hl("LspReferenceRead", { link = "LspReferenceText" })
+      hl("LspReferenceWrite", { link = "LspReferenceText" })
+
+      hl("DiagnosticError", { fg = "#ff7b72" })
+      hl("DiagnosticWarn", { fg = "#d29922" })
+      hl("DiagnosticInfo", { fg = "#58a6ff" })
+      hl("DiagnosticHint", { fg = "#39c5cf" })
+      hl("GitSignsChange", { fg = "#58a6ff" })
     '';
   };
 
