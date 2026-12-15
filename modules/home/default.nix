@@ -2,6 +2,7 @@
 {
   imports = [
     ./packages.nix
+    ./language-tools.nix
     ./git.nix
     ./nvim
     ./fish.nix

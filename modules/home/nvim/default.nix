@@ -6,6 +6,12 @@
   programs.nixvim = {
     enable = true;
     defaultEditor = true; # EDITOR=nvim
-    imports = [ ./nixvim.nix ];
+    imports = [
+      ./nixvim.nix
+      ./languages.nix
+      ./ide.nix
+      ./debug.nix
+      ./tests.nix
+    ];
   };
 }

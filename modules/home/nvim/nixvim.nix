@@ -272,12 +272,28 @@ in
           group = "code";
         }
         {
+          __unkeyed-1 = "<leader>d";
+          group = "debug";
+        }
+        {
           __unkeyed-1 = "<leader>f";
           group = "find";
         }
         {
           __unkeyed-1 = "<leader>g";
           group = "git";
+        }
+        {
+          __unkeyed-1 = "<leader>o";
+          group = "tools";
+        }
+        {
+          __unkeyed-1 = "<leader>s";
+          group = "session";
+        }
+        {
+          __unkeyed-1 = "<leader>t";
+          group = "test";
         }
       ];
     };
@@ -299,7 +315,9 @@ in
       indent.enable = true;
       grammarPackages = with config.plugins.treesitter.package.builtGrammars; [
         bash
+        c
         c_sharp
+        cpp
         css
         diff
         dockerfile
@@ -325,6 +343,7 @@ in
         query
         regex
         ruby
+        rust
         sql
         svelte
         toml
@@ -342,41 +361,9 @@ in
       settings.code.border = "thin";
     };
 
-    lspconfig.enable = true; # default configs for the servers in `lsp.servers`
     blink-cmp = {
       enable = true;
       settings.keymap.preset = "enter";
-    };
-    conform-nvim = {
-      enable = true;
-      autoInstall.enable = false; # from the project's devShell
-      settings = {
-        notify_no_formatters = false;
-        format_on_save = {
-          timeout_ms = 1000;
-          lsp_format = "fallback";
-        };
-        formatters_by_ft = {
-          go = [
-            "goimports"
-            "gofumpt"
-          ];
-          python = [ "black" ];
-          lua = [ "stylua" ];
-          nix = [ "nixfmt" ];
-          sh = [ "shfmt" ];
-          htmldjango = [ "djlint" ];
-          javascript = [ "prettier" ];
-          javascriptreact = [ "prettier" ];
-          typescript = [ "prettier" ];
-          typescriptreact = [ "prettier" ];
-          css = [ "prettier" ];
-          html = [ "prettier" ];
-          json = [ "prettier" ];
-          yaml = [ "prettier" ];
-          markdown = [ "prettier" ];
-        };
-      };
     };
 
     claudecode = {
@@ -422,79 +409,9 @@ in
   withPython3 = false;
 
   extraPackages = with pkgs; [
-    nixfmt
-    shfmt
     imagemagick # snacks image
     mmdc
   ];
-
-  lsp = {
-    servers =
-      let
-        fromPath = {
-          enable = true;
-          package = null; # from the project's devShell
-        };
-      in
-      {
-        gopls = fromPath;
-        vtsls = fromPath;
-        pyright = fromPath;
-        ruff = fromPath;
-        ruby_lsp = fromPath;
-        svelte = fromPath;
-        lua_ls = fromPath;
-        roslyn_ls = fromPath;
-        elixirls = fromPath // {
-          config.cmd = [ "elixir-ls" ]; # lspconfig has no default command for it
-        };
-
-        jsonls.enable = true;
-        marksman.enable = true;
-        taplo.enable = true;
-        dockerls.enable = true;
-        docker_compose_language_service.enable = true;
-        nixd.enable = true;
-        fish_lsp.enable = true; # also formats, with fish_indent
-      };
-    # Neovim already maps K, grn, gra, grr, gri and [d / ]d.
-    keymaps = [
-      {
-        key = "gd";
-        lspBufAction = "definition";
-        options.desc = "Goto definition";
-      }
-      {
-        key = "gr";
-        action = picker "picker.lsp_references";
-        options.desc = "References";
-      }
-      {
-        key = "gy";
-        lspBufAction = "type_definition";
-        options.desc = "Goto type definition";
-      }
-      {
-        mode = [
-          "n"
-          "x"
-        ];
-        key = "<leader>ca";
-        lspBufAction = "code_action";
-        options.desc = "Code action";
-      }
-      {
-        key = "<leader>cr";
-        lspBufAction = "rename";
-        options.desc = "Rename";
-      }
-      {
-        key = "<leader>cd";
-        action.__raw = "vim.diagnostic.open_float";
-        options.desc = "Line diagnostics";
-      }
-    ];
-  };
 
   keymaps = [
     # Find (Snacks picker)
