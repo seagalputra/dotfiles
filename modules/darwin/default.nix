@@ -2,6 +2,7 @@
 {
   flake,
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -14,6 +15,8 @@ in
     "nix-command"
     "flakes"
   ];
+
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "orbstack" ];
 
   users.users.${user}.home = "/Users/${user}";
   home-manager.users.${user}.imports = [ (self + /configurations/home/${user}.nix) ];
