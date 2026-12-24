@@ -1,5 +1,5 @@
 # Editor-level IDE features: dashboard, sessions, diagnostics/symbol pickers,
-# terminal, Lazygit, tasks and snippets. All work without Rex or tmux.
+# terminal, Lazygit, tasks and snippets. All work without tmux.
 { ... }:
 let
   picker = fn: {
