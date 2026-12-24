@@ -1,5 +1,5 @@
 # Xfce's terminal, turned on in the machine config of a desktop with Xfce
-# (`programs.xfce4-terminal.enable = true`). Only overrides; it opens tmux like Ghostty and
+# (`programs.xfce4-terminal.enable = true`). Only overrides; it opens tmux and
 # takes Ghostty's default colors, which Neovim and tmux follow.
 {
   config,

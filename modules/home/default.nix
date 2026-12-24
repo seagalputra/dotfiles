@@ -8,7 +8,6 @@
     ./fish.nix
     ./tmux.nix
     ./starship.nix
-    ./ghostty.nix
     ./xfce4-terminal.nix
     ./direnv.nix
     ./opencode.nix

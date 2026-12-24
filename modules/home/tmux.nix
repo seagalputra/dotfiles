@@ -1,4 +1,4 @@
-# tmux. Ghostty attaches every window to the last used session (ghostty.nix).
+# tmux.
 {
   config,
   lib,
@@ -180,12 +180,10 @@ in
     ];
 
     extraConfig = ''
-      set -as terminal-features ",xterm-ghostty:RGB:extkeys"
-
       # Claude Code: Shift+Enter newline
       set -s extended-keys on
 
-      # Terminal palette only (no hex) so tmux follows the Ghostty theme
+      # Terminal palette only (no hex) so tmux follows the terminal theme
       set -g status-style                 "bg=default,fg=brightblack"
       set -g pane-border-style            "fg=brightblack"
       set -g pane-active-border-style     "fg=blue"
@@ -195,8 +193,8 @@ in
       set -g mode-style                   "bg=blue,fg=black"
       set -g clock-mode-colour            blue
 
-      # Powerline segments:  (U+E0B0) and  (U+E0B2) are the solid arrows, which need a Nerd Font
-      # (Ghostty bundles them). The session turns yellow while the prefix is held.
+      # Powerline segments:  (U+E0B0) and  (U+E0B2) are the solid arrows, which need a Nerd Font.
+      # The session turns yellow while the prefix is held.
       # A segment that follows plain text opens with a reversed : bg=default has no
       # colour to give fg, but reversed it draws in the terminal background. When the first
       # window is current, the session's arrow leads straight into it instead.
