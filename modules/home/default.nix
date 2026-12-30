@@ -10,5 +10,6 @@
     ./starship.nix
     ./xfce4-terminal.nix
     ./direnv.nix
+    ./pi.nix
   ];
 }
