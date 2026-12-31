@@ -7,6 +7,11 @@
     enable = true;
     interactiveShellInit = ''
       set -g fish_greeting
+      # Rex prepends the dir holding its `rex` CLI to PATH and sets REX_BIN_DIR;
+      # Nix resets PATH in every shell, so put it back. Empty outside Rex.
+      if set -q REX_BIN_DIR
+        fish_add_path --path --prepend --move $REX_BIN_DIR
+      end
     '';
     shellAbbrs = {
       "..." = "cd ../..";
