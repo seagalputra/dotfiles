@@ -20,8 +20,12 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # No `follows`: nixvim is tested against its own nixpkgs revision.
-    nixvim.url = "github:nix-community/nixvim";
+    # LazyVim as a declarative module. Follows our nixpkgs so its plugins and
+    # Neovim come from the same revision as the rest of the system.
+    lazyvim = {
+      url = "github:pfassina/lazyvim-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # Outputs come from the directory layout (https://nixos-unified.org/guide/autowiring):
